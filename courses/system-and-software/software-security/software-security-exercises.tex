@@ -3015,11 +3015,11 @@ For how long is it reasonable to fuzz a program? A few days - sure. Maybe run mu
 
 
 
-\end{document}
+%\end{document}
 
 
 
-\chapter{\faExclamationTriangle\ Securing the JuiceShop}
+\chapter{\faExclamationTriangle\ Securing the JuiceShop - 45min}
 \label{ex:secure-juiceshop}
 
 
@@ -3030,12 +3030,44 @@ Layout a plan for securing the Juice Shop
 Lets discuss how we can proceed if JuiceShop was a real shop in our organisation
 
 {\bf Suggested method:}\\
-Break down the immediate steps for securing this shop.
+You will work in groups, feel free to use the same groups as before.
 
-Should we go and buy a security product for filtering requests?
+Ideas for tasks:
+\begin{list2}
+\item 10min Break down the immediate steps for securing this shop.
+\item 10min Should we go and buy a security product for filtering requests?
+\item 10min Should we start logging all requests via Web Server and analyzing them? To see when we are attacked
+\item 10min List five vulnerabilities in Juice Shop and classify each as:
+  configuration change, code change or architecture change.\\
+  Which of them can be fixed today without downtime?
+\item 5min Which URLs would you block at a reverse proxy right away?\\
+  Check at least \verb+/ftp+, \verb+/metrics+, \verb+/api-docs+,
+  \verb+/encryptionkeys+ and \verb+/support/logs+
+\item 10min The JWT signing key can be downloaded. What must be rotated,
+  and what happens to users who are logged in when you rotate it?
+\item 10min Passwords are stored as unsalted MD5. How would you migrate to
+  bcrypt or Argon2 without forcing every user to reset their password?
+\item 5min Which three endpoints need rate limiting first, and what limit
+  would you set for each?
+\item 10min Assume the admin account was taken over through SQL injection
+  in the login form. Name the three actions you take in the first hour.
+\item 10min Which customer data must be considered leaked? Does this trigger
+  a GDPR notification to Datatilsynet within 72 hours, yes or no, and why?
+\item 5min Which HTTP security headers would you add (CSP, HSTS,
+  X-Frame-Options, X-Content-Type-Options)? Name one attack each one mitigates.
+\item 10min Run \verb+npm audit+ on the Juice Shop source. How many high and
+  critical findings are there, and how many can be fixed by upgrading alone?
+\item 10min Pick one vulnerability you fixed and write down how you would test
+  that it stays fixed after the next release.
+\item 5min Patch the existing shop or rebuild it? Give two arguments for each
+  and make a group decision.
+\item 5min Who in the organisation owns each fix: developers, operations,
+  the vendor or management?
+\end{list2}
 
-Should we start logging all requests and analyzing them?\\
-To see when we are attacked
+Select tasks for the first session, up to 45min total and get to work 45mins on those!
+
+Next session together we will then discuss
 
 {\bf Hints:}\\
 There are some gaping holes that can be removed, files that could be downloaded.
@@ -3049,6 +3081,61 @@ There is no solution, the discussion is the solution.
 There are some things that can be \emph{fixed} in production, and some can't easily be redone without major interruption
 
 
+\chapter{\faExclamationTriangle\ Write an ADR: Choose a container runtime - 45min}
+\label{ex:adr-container-runtime}
+
+{\bf Objective:}\\
+Write an Architecture Decision Record using the template by Michael Nygard
+
+{\bf Purpose:}\\
+Practice documenting a security-relevant architecture decision, with context,
+alternatives and consequences.
+
+{\bf Scenario:}\\
+The organisation will run Juice Shop in its existing Kubernetes cluster. The
+cluster also runs other internal applications. Juice Shop has known
+vulnerabilities, so we must assume an attacker can get code execution inside
+the container.
+
+Which OCI container runtime should the Juice Shop pods use? Options to consider:
+\begin{list2}
+\item runc -- the default, shares the host kernel
+\item crun -- written in C, faster start, shares the host kernel
+\item gVisor (runsc) -- user-space kernel that intercepts system calls
+\item Kata Containers -- each pod runs in a lightweight virtual machine
+\end{list2}
+
+{\bf Suggested method:}\\
+Work in groups. Write the ADR in a file named \verb+choose-container-runtime.md+
+
+\begin{list2}
+\item 5min Context: write 3--5 sentences on what we run, the threat, and the constraints
+\item 10min For runc, gVisor and Kata: write one advantage and one disadvantage each,
+  covering isolation, performance or operations
+\item 5min Decision: one sentence, ``We will use ... for ...''
+\item 5min Consequences: two things that become easier, two that become harder
+\item 5min Status: set a status and a date for reviewing the decision
+\end{list2}
+
+Use a shared doc on your preferred platform. An etherpad can be used, such as the one from \url{https://pad.tyk.nu/}
+
+{\bf Hints:}\\
+The main difference is where the isolation is: shared host kernel (runc, crun),
+system call interception (gVisor), or hardware virtualisation (Kata).
+
+Kubernetes can select a runtime per pod using \verb+RuntimeClass+, so the
+decision does not have to cover the whole cluster.
+
+Kata needs hardware virtualisation on the nodes. On cloud VMs that means
+nested virtualisation.
+
+{\bf Solution:}\\
+There is no single right answer. A good ADR states the threat, compares at least
+two options, and makes clear what risk is accepted.
+
+{\bf Discussion:}\\
+Would your decision change if Juice Shop handled payment card data?
+What would make you write a new ADR that supersedes this one?
 
 \end{document}
 

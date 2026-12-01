@@ -1,0 +1,303 @@
+\documentclass[Screen16to9,17pt]{foils}
+\usepackage{zencurity-slides}
+\externaldocument{software-security-exercises}
+\selectlanguage{english}
+
+\begin{document}
+
+\mytitlepage
+{14. Planning Security Work}
+{EK  Software Security}
+
+\slide{Plan for today}
+
+\begin{list1}
+\item Subjects
+\begin{list2}
+\item Work on cases -- how to do it
+\end{list2}
+\item Exercises
+\begin{list2}
+\item Securing the JuiceShop
+\item Working with Architecture Decision Records
+\item Go through exercise booklet again
+\end{list2}
+\end{list1}
+
+\slide{Time schedule}
+
+\hlkimage{4cm}{kame-noanime-small.png}
+
+Plan for the day
+\begin{list1}
+\item 12:45 - 13:30 -- Session 0: Securing the JuiceShop, work in groups
+\item 13:30 - 13:45 -- 15min break
+\item 13:45 - 14:30 -- Session 1: Securing the JuiceShop, discuss together -- work through the items
+\item 14:30 - 14:45 -- 15min break
+\item 14:45 - 15:30 -- Session 2: Working with Architecture Decision Records (ADR)
+\item 15:30 - 15:45 -- 15min break
+\item 15:45 - 16:30 -- Session 3: Go through exercise booklet again
+\item 16:30 - 16:45 -- End of day summary
+\end{list1}
+
+
+\slide{Session 0: Securing the JuiceShop, work in groups}
+
+I would like for you to work through an example.
+
+Use the methods, tools, and learning from this course on the example system JuiceShop
+
+
+\begin{list1}
+\item You will first select tasks
+\item Then perform a subset -- list of ideas in the exercise booklet
+\item Together we will go through them
+\end{list1}
+
+\slide{Goals: Foundation and design}
+
+.
+\hlkrightimage{8cm}{kyler-trautner-693525-unsplash.jpg}
+
+\begin{list2}
+\item How to reach the goal of secure software
+by using planning
+\item Some repetition, hope it sets the methods from the course in your minds
+\end{list2}
+
+\hfill {\footnotesize Picture from Unsplash kyler-trautner-693525-unsplash.jpg}
+
+
+\slide{OWASP Web Security Testing Guide}
+
+\begin{quote}
+The Web Security Testing Guide (WSTG) Project produces the premier cybersecurity
+testing resource for web application developers and security professionals.
+
+The WSTG is a comprehensive guide to testing the security of web applications and
+web services. Created by the collaborative efforts of cybersecurity professionals
+and dedicated volunteers, the WSTG provides a framework of best practices used by
+penetration testers and organizations all over the world.
+\end{quote}
+
+\begin{list2}
+\item Project from OWASP:\\
+\link{https://owasp.org/www-project-web-security-testing-guide/}
+\item Use the Tab \emph{Release Versions} to download version 4.2 in PDF
+\item Also available as a checklist \verb+OWASPv4_Checklist.xlsx+
+\end{list2}
+
+\slide{Application Architecture Modelling}
+
+\begin{list1}
+\item Unified Modeling Language (UML) -- standard notation for describing software
+\begin{list2}
+\item Class diagrams -- classes, attributes and relations in the code
+\item Component diagrams -- larger parts of the system and their interfaces
+\item Use cases -- who uses the system and for what
+\end{list2}
+\item Data flow diagram (DFD) -- how data moves through the system
+\begin{list2}
+\item Processes -- code that receives, changes or sends data
+\item Data stores -- databases, files, caches
+\item External entities -- users and systems outside our control
+\item Data flow -- data moving between the elements above
+\item Trust boundary -- where data crosses between levels of trust, \\
+  for example from the internet into the web server
+\end{list2}
+\item Threat identification is the process of determining an application's
+  security exposure based on your knowledge of the system
+\end{list1}
+
+
+
+\slide{Exposure, Attack surfaces, and reducing them}
+
+\begin{list2}
+\item Incident prevention
+\item Real-time intrusion detection systems (IDS/IPS)
+\item {\bf Definition 27-7} An \emph{attack surface} is the set of entry points and data that attackers can use to compromise a system.
+\item Reducing the chance of success also helps, randomization
+\item Use stack and heap protection
+\item Address space layout randomization (ASLR) is a host-level moving target defense.
+\item OpenBSD even randomizes the kernel on install -- kernel address randomized link (KARL)
+\item Limit number of listening services, change insecure defaults, implement access control and firewalls
+\item Remove anything but the necessary request methods on web servers \verb+GET+, \verb+HEAD+ and \verb+POST+
+\item Restrict access to administrative interfaces
+\item Implement network segmentation
+\end{list2}
+
+
+
+\slide{MITRE ATT\&CK framework}
+
+\hlkimage{14cm}{mitre-attack.png}
+
+Great resource for attack categorization
+\link{https://attack.mitre.org/}
+
+
+\slide{Application Software Security}
+
+\begin{quote}
+CIS Control 18:\\
+Application Software Security\\
+Manage the security life cycle of all in-house developed and acquired software in order to prevent, detect, and correct security weaknesses.
+\end{quote}
+
+Source: Center for Internet Security CIS Controls 7.1 \verb+CIS-Controls-Version-7-1.pdf+
+
+\begin{quote}
+CIS Control 16:\\
+Application Software Security\\
+Manage the security life cycle of in-house developed, hosted,
+or acquired software to prevent, detect, and remediate security
+weaknesses before they can impact the enterprise.
+\end{quote}
+
+Source: Center for Internet Security CIS Controls v8 \verb+CIS_Controls_v8_Guide.pdf+
+
+
+
+\exercise{ex:secure-juiceshop}
+
+\slide{Session 1: Securing the JuiceShop, discuss together}
+
+Selected groups present, we collect the results
+
+\begin{list1}
+\item Immediate steps -- what did you remove, block or turn off?
+\begin{list2}
+\item Files that could be downloaded, old functions, exposed endpoints
+\end{list2}
+\item Fix in production or redesign?
+\begin{list2}
+\item Which fixes are configuration, code or architecture changes
+\item Which can be done today without interruption
+\end{list2}
+\item Buy a security product for filtering requests -- yes or no, and why?
+\item Log all requests and analyse them -- what would we detect, and who reads the logs?
+\item Priority -- which three fixes would you do first?
+\end{list1}
+
+
+
+\slide{Session 2: Working with Architecture Decision Records (ADR)}
+
+\begin{list1}
+\item Architecture decisions are made all the time, often without being written down
+\item Two years later nobody remembers \emph{why}
+\item An ADR captures one important decision with its context and consequences
+\item Short, plain text, kept next to the code
+\end{list1}
+
+Today: learn the format, then write an ADR in groups
+
+
+\slide{Document or it didn't happen}
+
+\hlkimage{14cm}{mythical-man-month-documentary.png}
+
+\begin{list2}
+\item Make sure to document!
+\item There are so many parts, so many decisions, soo many places thing can mess up
+\item Have a minimum of documentation -- and the source files are not enough
+\item Hint:  you can read the Mythical Man Month at \link{https://archive.org/details/MythicalManMonth}
+\end{list2}
+
+\slide{Why Have Formal Documents}
+
+\hlkimage{13cm}{mythical-formal-documents.png}
+Source: \emph{The Mythical Man-Month (Anniversary Edition)}
+by Frederick P. Brooks Jr.
+
+\slide{Example documentation software }
+
+Example software I also use:
+\begin{list2}
+\item Git version control for my documentation purposes, some is in Zim Personal Wiki \link{https://zim-wiki.org/}
+\item A wiki using the software Wiki.js \url{https://js.wiki/} deployed on Kubernetes
+\item Nextcloud for file storage \url{https://nextcloud.com/}
+\item Netbox for documenting infrastructure \url{https://netboxlabs.com/} deployed on Kubernetes
+\end{list2}
+
+
+
+\slide{What is an ADR}
+
+\begin{list1}
+\item Architecture Decision Record (ADR) -- one architectural decision,
+  why it was made, and what follows from it
+\item Architecture Decision Log (ADL) -- the collection of all ADRs for a project
+\item Architecturally-Significant Requirement (ASR) -- a requirement that
+  measurably affects the architecture
+\item One decision per ADR
+\item Do not rewrite old ADRs -- add a dated note, or supersede with a new ADR
+\item File naming: present-tense imperative, lowercase, dashes, Markdown\\
+ Example:  \verb+2025-04-10-ansible-decision-record.md+
+\end{list1}
+
+\slide{Template by Michael Nygard}
+
+The simplest and most used template:
+
+\begin{list1}
+\item {\bf Title} -- short name of the decision
+\item {\bf Status} -- proposed, accepted, rejected, deprecated, superseded
+\item {\bf Context} -- what issue is motivating this decision or change?
+\item {\bf Decision} -- what change are we proposing or doing?
+\item {\bf Consequences} -- what becomes easier or more difficult because of this change?
+\end{list1}
+
+Fits on one page -- if it doesn't, the ADR probably covers more than one decision
+
+\slide{More templates}
+
+\begin{list1}
+\item Collection of templates:\\
+  \link{https://github.com/architecture-decision-record/architecture-decision-record}
+\item Michael Nygard -- the short one, start here
+\item MADR project -- adds considered options with pros and cons
+\item Jeff Tyree and Art Akerman -- more fields: assumptions, constraints, related decisions
+\item arc42, business case, Planguage, Y-statements, and more
+\item Pick one template for the organisation and stick to it
+\end{list1}
+
+\slide{Writing a good ADR}
+
+\begin{list1}
+\item Rationale -- why this choice, which alternatives, trade-offs and costs
+\item Context -- the organisation's situation, priorities and team skills
+\item Timestamps -- date it, especially costs, schedules and scaling assumptions
+\item Consequences -- outcomes, follow-up work, new ADRs needed
+\item Review the decision about a month later
+\item Security is a natural part: threats, trust boundaries, risks accepted
+\end{list1}
+
+\exercise{ex:adr-container-runtime}
+
+
+\slide{Session 3: Go through exercise booklet again}
+
+The exercise booklet contains more than 40 exercises!
+
+Note: exercises marked with \faExclamationTriangle\ are considered important. These contain subjects that are essential for the course
+and curriculum. Even if you don’t work through the exercise, you are expected to know the subjects covered by
+these.
+
+Exercises marked with \faInfoCircle\ are considered optional. These contain subjects that are related to the course and
+curriculum. You may want to browse these and if interested work through them. They may require more time
+than we have available during the course.
+
+There are about 21 with the triangle and 23 with the circle!
+
+
+
+
+\slide{Session }
+
+
+\slidenext{}
+
+
+\end{document}

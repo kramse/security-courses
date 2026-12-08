@@ -1,0 +1,216 @@
+\documentclass[Screen16to9,17pt]{foils}
+\usepackage{zencurity-slides}
+\externaldocument{software-security-exercises}
+\selectlanguage{english}
+
+\begin{document}
+
+\mytitlepage
+{15. Building and Deploying in Practice}
+{EK  Software Security}
+
+\slide{Plan for today}
+
+\begin{list1}
+\item Subjects
+\begin{list2}
+\item Work on cases -- how to do it
+\end{list2}
+\item Exercises
+\begin{list2}
+\item Basic Django app in a container
+\item Container image, non-root user and Trivy scan
+\item Git server and secrets scanning
+\item CI/CD pipelines with Tekton
+\item Deploy to Kubernetes with hardened manifests
+\item Kubernetes Secrets and NetworkPolicy
+\item Admission policy with Kyverno
+\end{list2}
+\end{list1}
+
+
+
+% ---------------------------------------------------------------------------
+% Day: Build a secure web application
+% ---------------------------------------------------------------------------
+
+\slide{Plan for the day 9/12}
+
+\begin{list1}
+\item 12:45 - 13:30 -- Session 0: Start with a basic Django app in a container
+\item 13:30 - 13:45 -- 15min break
+\item 13:45 - 14:30 -- Session 1: Container image, non-root user and Trivy scan
+\item 14:30 - 14:45 -- 15min break
+\item 14:45 - 15:30 -- Session 2: Git server and secrets scanning
+\item 15:30 - 15:45 -- 15min break
+\item 15:45 - 16:30 -- Session 3: CI/CD pipelines with Tekton
+\item 16:30 - 16:45 -- End of day summary
+\end{list1}
+
+\slide{Goal: Build a secure web application}
+
+We build a small web application and add security to each stage
+
+\begin{list1}
+\item Implementation -- Django tutorial polls app
+\item Packaging -- container image, non-root, scanned for vulnerabilities
+\item Source control -- Git server, secrets scanning, pre-commit hook
+\item Automation -- CI/CD pipeline running the checks on every change
+\end{list1}
+
+The application is small on purpose, the focus is on the stages around the code
+
+\slide{Session 0: Start with a basic Django app}
+
+\begin{list1}
+\item Django is a Python web framework, with ORM, templates and admin site built in
+\item The official tutorial builds a small polls app
+\item We run it inside a Python container
+\begin{list2}
+\item Same Python version for everyone
+\item Project folder mounted from the laptop, edit with your normal editor
+\end{list2}
+\item Goal: it starts and shows some web, a bit broken is fine
+\end{list1}
+
+\exercise{ex:django-container}
+
+\slide{Session 1: Container image, non-root and Trivy}
+
+\begin{list1}
+\item The development server is not for production -- use gunicorn
+\item Containers run as root by default
+\begin{list2}
+\item A compromise of the app gives root inside the container
+\item Add a user in the Dockerfile and switch with \verb+USER+
+\end{list2}
+\item Base image choice decides much of what we ship
+\begin{list2}
+\item Compare \verb+python:3.13+ and \verb+python:3.13-slim+
+\end{list2}
+\item Trivy scans the image for known vulnerabilities
+\end{list1}
+
+\exercise{ex:django-nonroot-trivy}
+
+\slide{Session 2: Git server and secrets scanning}
+
+\begin{list1}
+\item Forgejo -- self-hosted Git server, runs fine in Kubernetes
+\item Secrets in Git stay in the history, even after removal from the code
+\item Django puts a \verb+SECRET_KEY+ in \verb+settings.py+ when creating a project
+\item gitleaks finds secrets in code and history
+\begin{list2}
+\item Default rules plus your own custom rules
+\item Pre-commit hook stops secrets before they are committed
+\end{list2}
+\item A leaked secret must be rotated, deleting it is not enough
+\end{list1}
+
+\exercise{ex:forgejo-gitleaks}
+
+\slide{Session 3: CI/CD pipelines}
+
+\begin{list1}
+\item Continuous Integration -- every change is built and checked automatically
+\item Security checks in the pipeline do not depend on people remembering them
+\begin{list2}
+\item Secrets scanning, static analysis, dependency and image scanning
+\end{list2}
+\item Tekton -- CI/CD built on Kubernetes
+\begin{list2}
+\item Task: a pod, each step is a container
+\item Pipeline: tasks in order, passing results along
+\end{list2}
+\item Fallback: the same checks as a shell script
+\end{list1}
+
+\exercise{ex:tekton-tutorial}
+
+\exercise{ex:ci-scripts}
+
+
+% ---------------------------------------------------------------------------
+% Day: Deploy and operate a secure web application
+% ---------------------------------------------------------------------------
+
+\slide{Plan for the day 16/12}
+
+\begin{list1}
+\item 12:45 - 13:30 -- Session 0: Deploy to Kubernetes with hardened manifests
+\item 13:30 - 13:45 -- 15min break
+\item 13:45 - 14:30 -- Session 1: Kubernetes Secrets and NetworkPolicy
+\item 14:30 - 14:45 -- 15min break
+\item 14:45 - 15:30 -- Session 2: Admission policy with Kyverno
+\item 15:30 - 15:45 -- 15min break
+\item 15:45 - 16:30 -- Session 3: Buffer time -- finish exercises, questions
+\item 16:30 - 16:45 -- End of day summary
+\end{list1}
+
+\slide{Goal: Deploy and operate a secure web application}
+
+We deploy a small Django web application, packaged as a container image running as non-root
+
+\begin{list1}
+\item Deployment -- hardened security context, resource limits
+\item Secrets -- out of the code, into Kubernetes
+\item Network -- default deny, open only what is needed
+\item Policy -- the cluster rejects workloads that break the rules
+\end{list1}
+
+Defense in depth: each layer limits the damage if another one fails
+
+\slide{Session 0: Hardened manifests}
+
+\begin{list1}
+\item Kubernetes runs containers with few restrictions by default
+\item Security context in the pod and container spec
+\begin{list2}
+\item \verb+runAsNonRoot+ and a fixed \verb+runAsUser+
+\item \verb+allowPrivilegeEscalation: false+
+\item \verb+readOnlyRootFilesystem: true+
+\item Drop all Linux capabilities
+\item \verb+seccompProfile: RuntimeDefault+
+\end{list2}
+\item Resource requests and limits
+\item Hardening can break the application -- find out what, and why
+\item \verb+trivy config+ scans manifests for missing settings
+\end{list1}
+
+\exercise{ex:k3s-hardened-deploy}
+
+\slide{Session 1: Secrets and NetworkPolicy}
+
+\begin{list1}
+\item Secrets belong in the environment, not in code or images
+\item Kubernetes Secret -- base64 encoded, not encrypted
+\begin{list2}
+\item Access control on who can read Secrets matters
+\end{list2}
+\item NetworkPolicy -- firewall rules for pods
+\begin{list2}
+\item Start with default deny for ingress and egress
+\item Allow only the traffic the application needs
+\end{list2}
+\item Test both what should work and what should be blocked
+\end{list1}
+
+\exercise{ex:k8s-secrets-netpol}
+
+\slide{Session 2: Admission policy}
+
+\begin{list1}
+\item Hardened manifests only help if everyone uses them
+\item Admission control -- Kubernetes asks a policy engine before accepting a workload
+\item Kyverno -- policies written as Kubernetes resources in YAML
+\begin{list2}
+\item Enforce: reject the workload
+\item Audit: accept, but report the violation
+\end{list2}
+\item Policy library with ready-made policies\\
+\url{https://kyverno.io/policies/}
+\end{list1}
+
+\exercise{ex:kyverno-policy}
+
+\end{document}
